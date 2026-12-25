@@ -83,6 +83,7 @@ jobs:
           ls -l output/
           mkdir -p dist
           cp -v output/*.bin dist/
+          cp -v mt798x_gpt/GPT-clx-s20p-4096M-uboot-34s.bin dist/
 
       - name: Fetch OpenWrt memory-test image (initramfs) + sysupgrade from s20p-openwrt release
         run: |
@@ -144,6 +145,7 @@ jobs:
           CLX-S20P（MT7986A / 2G DDR4）Release：U-Boot FIP + OpenWrt 内存验证包一起打包。
 
           - **U-Boot FIP**：\`fip-*.bin\`，Web Failsafe 使用 S20P Firmware Lab 皮肤（FSTHEME=bootstrap），由本仓库源码（commit \`${GITHUB_SHA}\`）编译，刷入 eMMC 第 3 分区（fip）。
+          - **4G 分区表**：\`GPT-clx-s20p-4096M-uboot-34s.bin\`，适配 U-Boot 的 4096MiB rootfs 分区表（34 扇区 uboot 分区，alternate_lba=241696767），与 FIP 配套使用。
           - **内存验证包**：\`${OPENWRT_INITRAMFS}\`，OpenWrt 25.12.7（开源 mt76），RAM 启动验证硬件用，不写 eMMC。
           - **刷机固件**：\`${OPENWRT_SYSUPGRADE}\`，squashfs-sysupgrade，供 U-Boot Web Failsafe 刷写。
           - 校验：见 \`SHA256SUMS.txt\`。
