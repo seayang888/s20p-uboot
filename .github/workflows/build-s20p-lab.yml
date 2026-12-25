@@ -1,10 +1,14 @@
 name: Build CLX-S20P FIP (S20P Firmware Lab)
 
-# Builds U-Boot + ATF/FIP directly from THIS repository's source tree
-# (clx-s20p branch, including the S20P Firmware Lab Web Failsafe skin)
-# and publishes the FIP as a GitHub Release + workflow artifact.
+# 从本仓库源码树（clx-s20p 分支，含 S20P Firmware Lab Web Failsafe 皮肤）编译 U-Boot + ATF/FIP，
+# 并把 FIP 与 OpenWrt 内存验证包（initramfs）一起发布到 GitHub Release。
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Release 版本标签（如 v1.0；留空则按已有 v* 标签自动递增）"
+        required: false
+        default: ""
   push:
     branches: [clx-s20p]
 
@@ -14,6 +18,11 @@ permissions:
 concurrency:
   group: s20p-lab-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  OPENWRT_REPO: seayang888/s20p-openwrt
+  OPENWRT_INITRAMFS: openwrt-mediatek-filogic-clx_s20p-initramfs-kernel.bin
+  OPENWRT_SYSUPGRADE: openwrt-mediatek-filogic-clx_s20p-squashfs-sysupgrade.bin
 
 jobs:
   build:
@@ -62,7 +71,7 @@ jobs:
           KBUILD_BUILD_TIMESTAMP: "2026-12-26 00:00:00"
         run: bash build.sh
 
-      - name: Verify skin is embedded and collect artifacts
+      - name: Verify skin is embedded and collect FIP
         run: |
           set -euo pipefail
           min_css=uboot-mtk-20250711/failsafe/embedded/fsdata-bootstrap/.min/style.css
@@ -74,9 +83,21 @@ jobs:
           ls -l output/
           mkdir -p dist
           cp -v output/*.bin dist/
+
+      - name: Fetch OpenWrt memory-test image (initramfs) + sysupgrade from s20p-openwrt release
+        run: |
+          set -euo pipefail
+          base="https://github.com/${OPENWRT_REPO}/releases/latest/download"
+          curl -fL --retry 3 --retry-delay 5 -o "dist/${OPENWRT_INITRAMFS}" "${base}/${OPENWRT_INITRAMFS}"
+          curl -fL --retry 3 --retry-delay 5 -o "dist/${OPENWRT_SYSUPGRADE}" "${base}/${OPENWRT_SYSUPGRADE}"
+          ls -l dist/
+
+      - name: Checksums and job summary
+        run: |
+          set -euo pipefail
           (cd dist && sha256sum *.bin > SHA256SUMS.txt && cat SHA256SUMS.txt)
           {
-            echo "### CLX-S20P FIP build (S20P Firmware Lab)"
+            echo "### CLX-S20P release build (S20P Firmware Lab)"
             echo ""
             echo "Commit: \`${GITHUB_SHA}\`"
             echo ""
@@ -88,19 +109,46 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: clx-s20p-fip-${{ github.sha }}
+          name: clx-s20p-release-${{ github.sha }}
           path: dist/*
           if-no-files-found: error
           retention-days: 90
 
-      - name: Publish release with FIP
+      - name: Publish release (FIP + OpenWrt initramfs/sysupgrade)
         env:
           GH_TOKEN: ${{ github.token }}
+          REQ_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          tag="s20p-lab-${GITHUB_SHA:0:12}"
-          title="CLX-S20P FIP · S20P Firmware Lab (${GITHUB_SHA:0:7})"
-          notes="CLX-S20P（MT7986A / 2G DDR4）U-Boot FIP，Web Failsafe 使用 S20P Firmware Lab 皮肤（FSTHEME=bootstrap）。源码：\`${GITHUB_SHA}\`。刷入前请核对 SHA256SUMS.txt。"
+          if [ -n "${REQ_VERSION:-}" ]; then
+            tag="${REQ_VERSION}"
+          else
+            tags=$(git ls-remote --tags origin 'refs/tags/v*' | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+(\.[0-9]+){0,2}$' || true)
+            if [ -z "$tags" ]; then
+              tag="v1.0"
+            else
+              max=$(printf '%s\n' "$tags" | sort -V | tail -n1)
+              IFS=. read -r -a p <<< "${max#v}"
+              if [ "${#p[@]}" -eq 1 ]; then
+                tag="v${p[0]}.1"
+              else
+                last=$(( ${#p[@]} - 1 ))
+                p[$last]=$(( p[$last] + 1 ))
+                tag="v$(IFS=.; echo "${p[*]}")"
+              fi
+            fi
+          fi
+          echo "release tag: $tag"
+          title="CLX-S20P U-Boot FIP ${tag} · S20P Firmware Lab"
+          notes=$(cat <<EOF
+          CLX-S20P（MT7986A / 2G DDR4）Release：U-Boot FIP + OpenWrt 内存验证包一起打包。
+
+          - **U-Boot FIP**：\`fip-*.bin\`，Web Failsafe 使用 S20P Firmware Lab 皮肤（FSTHEME=bootstrap），由本仓库源码（commit \`${GITHUB_SHA}\`）编译，刷入 eMMC 第 3 分区（fip）。
+          - **内存验证包**：\`${OPENWRT_INITRAMFS}\`，OpenWrt 25.12.7（开源 mt76），RAM 启动验证硬件用，不写 eMMC。
+          - **刷机固件**：\`${OPENWRT_SYSUPGRADE}\`，squashfs-sysupgrade，供 U-Boot Web Failsafe 刷写。
+          - 校验：见 \`SHA256SUMS.txt\`。
+          EOF
+          )
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" dist/* --clobber
           else
