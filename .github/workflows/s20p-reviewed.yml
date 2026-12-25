@@ -1,13 +1,9 @@
 name: S20P reviewed FIP
 
 on:
-  schedule:
-    - cron: '37 19 * * *' # 03:37 Asia/Shanghai; GitHub may delay scheduled runs.
+  # Fork note: automatic triggers (schedule/push/pull_request) removed so this
+  # fork does not publish unstyled upstream-pinned FIPs. Run manually if needed.
   workflow_dispatch:
-  push:
-    branches: [clx-s20p]
-  pull_request:
-    branches: [clx-s20p]
 
 permissions:
   contents: read

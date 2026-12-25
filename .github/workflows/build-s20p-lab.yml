@@ -1,0 +1,108 @@
+name: Build CLX-S20P FIP (S20P Firmware Lab)
+
+# Builds U-Boot + ATF/FIP directly from THIS repository's source tree
+# (clx-s20p branch, including the S20P Firmware Lab Web Failsafe skin)
+# and publishes the FIP as a GitHub Release + workflow artifact.
+on:
+  workflow_dispatch:
+  push:
+    branches: [clx-s20p]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: s20p-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout source tree
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install ARM64 toolchain and U-Boot build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-aarch64-linux-gnu flex bison libssl-dev device-tree-compiler \
+            python3 python3-dev python-is-python3 python3-setuptools swig \
+            libgnutls28-dev bc xz-utils
+
+      - name: Install failsafe Web UI build tools (npm ci)
+        working-directory: uboot-mtk-20250711/failsafe/embedded
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          touch .npm-install-done
+
+      - name: Build U-Boot + ATF/FIP (FSTHEME=bootstrap)
+        env:
+          BOARD: clx_s20
+          SOC: mt7986
+          VERSION: SP2
+          VARIANT: default
+          FSTHEME: bootstrap
+          FIXED_MTDPARTS: "0"
+          MULTI_LAYOUT: "0"
+          COPY_BL2: "0"
+          FIP_COMPRESS: "0"
+          SIMG: "0"
+          UBIMNG: "0"
+          TELNETD: "0"
+          NAND_RAW: "0"
+          SILENT: "Y"
+          LOCALVERSION: "-s20p-lab"
+          KBUILD_BUILD_USER: builder
+          KBUILD_BUILD_HOST: clx-s20p
+          KBUILD_BUILD_VERSION: "1"
+          KBUILD_BUILD_TIMESTAMP: "2026-12-26 00:00:00"
+        run: bash build.sh
+
+      - name: Verify skin is embedded and collect artifacts
+        run: |
+          set -euo pipefail
+          min_css=uboot-mtk-20250711/failsafe/embedded/fsdata-bootstrap/.min/style.css
+          echo "checking $min_css"
+          test -f "$min_css"
+          grep -q "2b3a4f" "$min_css" || { echo "::error::S20P Firmware Lab skin (slate bg 2b3a4f) missing from minified CSS"; exit 1; }
+          grep -q "3ddc97" "$min_css" || { echo "::error::S20P Firmware Lab accent (3ddc97) missing from minified CSS"; exit 1; }
+          echo "skin present in minified CSS"
+          ls -l output/
+          mkdir -p dist
+          cp -v output/*.bin dist/
+          (cd dist && sha256sum *.bin > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          {
+            echo "### CLX-S20P FIP build (S20P Firmware Lab)"
+            echo ""
+            echo "Commit: \`${GITHUB_SHA}\`"
+            echo ""
+            echo '```'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: clx-s20p-fip-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish release with FIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="s20p-lab-${GITHUB_SHA:0:12}"
+          title="CLX-S20P FIP · S20P Firmware Lab (${GITHUB_SHA:0:7})"
+          notes="CLX-S20P（MT7986A / 2G DDR4）U-Boot FIP，Web Failsafe 使用 S20P Firmware Lab 皮肤（FSTHEME=bootstrap）。源码：\`${GITHUB_SHA}\`。刷入前请核对 SHA256SUMS.txt。"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --clobber
+          else
+            gh release create "$tag" dist/* --title "$title" --notes "$notes"
+          fi
