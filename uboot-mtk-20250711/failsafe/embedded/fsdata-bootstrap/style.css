@@ -2451,3 +2451,343 @@ body[data-page="settings"] .upload-hero {
     text-decoration: underline;
     outline: none;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+ * S20P "Firmware Lab" skin — CLX-S20P custom theme layer
+ *
+ * 只做覆盖，不改动任何结构、类名与脚本：背景换成中等明度板岩蓝灰 + 细网格，
+ * 主色默认荧光青绿（串口终端绿），分区标题等宽字体，警告块改为左侧色条。
+ * ══════════════════════════════════════════════════════════════════ */
+
+/* ── Light palette overrides ───────────────────────────────────── */
+:root,
+html[data-theme="light"] {
+    --bg:             #eef1f6;
+    --panel:          #ffffff;
+    --panel-2:        #f4f7fb;
+    --panel-rgb:      255, 255, 255;
+    --panel-strong:   #ffffff;
+    --text:           #0f172a;
+    --muted:          #5b6b80;
+    --border:         rgba(15, 23, 42, 0.09);
+    --border-strong:  rgba(15, 23, 42, 0.18);
+    --primary:        #0f9d6b;
+    --primary-2:      #34c48f;
+    --primary-rgb:    15, 157, 107;
+    --danger:         #dc2626;
+    --danger-rgb:     220, 38, 38;
+    --success:        #0f9d6b;
+    --success-rgb:    15, 157, 107;
+    --warn:           #b45309;
+    --warn-bg:        rgba(180, 83, 9, 0.08);
+    --warn-border:    rgba(180, 83, 9, 0.28);
+    --err-bg:         rgba(220, 38, 38, 0.07);
+    --err-border:     rgba(220, 38, 38, 0.28);
+    --on-primary:     #ffffff;
+    --grid:           rgba(15, 23, 42, 0.045);
+    --glow:           rgba(15, 157, 107, 0.10);
+    --track:          rgba(15, 23, 42, 0.08);
+    --surface-tint:   rgba(var(--primary-rgb), 0.07);
+    --hairline:       linear-gradient(90deg, transparent, rgba(var(--primary-rgb), 0.45), transparent);
+}
+
+/* ── Dark palette overrides (auto) ─────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg:             #2b3a4f;
+        --panel:          #36465f;
+        --panel-2:        #3e5069;
+        --panel-rgb:      54, 70, 95;
+        --panel-strong:   #42546f;
+        --text:           #f2f6fb;
+        --muted:          #aab9cc;
+        --border:         rgba(255, 255, 255, 0.13);
+        --border-strong:  rgba(255, 255, 255, 0.24);
+        --shadow-sm:      0 1px 2px rgba(0, 0, 0, 0.22), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+        --shadow:
+            0 1px 2px rgba(0, 0, 0, 0.18),
+            0 10px 26px rgba(0, 0, 0, 0.22),
+            0 28px 60px rgba(0, 0, 0, 0.26),
+            0 1px 0 rgba(255, 255, 255, 0.06) inset;
+        --shadow-lg:
+            0 2px 4px rgba(0, 0, 0, 0.22),
+            0 14px 34px rgba(0, 0, 0, 0.30),
+            0 36px 76px rgba(0, 0, 0, 0.36);
+        --primary:        #3ddc97;
+        --primary-2:      #8ff0c4;
+        --primary-rgb:    61, 220, 151;
+        --danger:         #ff6b6b;
+        --danger-rgb:     255, 107, 107;
+        --success:        #3ddc97;
+        --success-rgb:    61, 220, 151;
+        --warn:           #ffb020;
+        --warn-bg:        rgba(255, 176, 32, 0.10);
+        --warn-border:    rgba(255, 176, 32, 0.30);
+        --err-bg:         rgba(255, 107, 107, 0.09);
+        --err-border:     rgba(255, 107, 107, 0.30);
+        --focus-ring:
+            0 0 0 2px var(--panel),
+            0 0 0 4px rgba(var(--primary-rgb), 0.45);
+        --surface-tint:   rgba(var(--primary-rgb), 0.10);
+        --inset-highlight: rgba(255, 255, 255, 0.07);
+        --hairline:       linear-gradient(90deg, transparent, rgba(var(--primary-rgb), 0.50), transparent);
+        --on-primary:     #04130c;
+        --grid:           rgba(255, 255, 255, 0.07);
+        --glow:           rgba(61, 220, 151, 0.18);
+        --track:          rgba(255, 255, 255, 0.14);
+    }
+}
+
+/* ── Dark palette overrides (explicit) ─────────────────────────── */
+html[data-theme="dark"] {
+    --bg:             #2b3a4f;
+    --panel:          #36465f;
+    --panel-2:        #3e5069;
+    --panel-rgb:      54, 70, 95;
+    --panel-strong:   #42546f;
+    --text:           #f2f6fb;
+    --muted:          #aab9cc;
+    --border:         rgba(255, 255, 255, 0.13);
+    --border-strong:  rgba(255, 255, 255, 0.24);
+    --shadow-sm:      0 1px 2px rgba(0, 0, 0, 0.22), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+    --shadow:
+        0 1px 2px rgba(0, 0, 0, 0.18),
+        0 10px 26px rgba(0, 0, 0, 0.22),
+        0 28px 60px rgba(0, 0, 0, 0.26),
+        0 1px 0 rgba(255, 255, 255, 0.06) inset;
+    --shadow-lg:
+        0 2px 4px rgba(0, 0, 0, 0.22),
+        0 14px 34px rgba(0, 0, 0, 0.30),
+        0 36px 76px rgba(0, 0, 0, 0.36);
+    --primary:        #3ddc97;
+    --primary-2:      #8ff0c4;
+    --primary-rgb:    61, 220, 151;
+    --danger:         #ff6b6b;
+    --danger-rgb:     255, 107, 107;
+    --success:        #3ddc97;
+    --success-rgb:    61, 220, 151;
+    --warn:           #ffb020;
+    --warn-bg:        rgba(255, 176, 32, 0.10);
+    --warn-border:    rgba(255, 176, 32, 0.30);
+    --err-bg:         rgba(255, 107, 107, 0.09);
+    --err-border:     rgba(255, 107, 107, 0.30);
+    --focus-ring:
+        0 0 0 2px var(--panel),
+        0 0 0 4px rgba(var(--primary-rgb), 0.45);
+    --surface-tint:   rgba(var(--primary-rgb), 0.10);
+    --inset-highlight: rgba(255, 255, 255, 0.07);
+    --hairline:       linear-gradient(90deg, transparent, rgba(var(--primary-rgb), 0.50), transparent);
+    --on-primary:     #04130c;
+    --grid:           rgba(255, 255, 255, 0.07);
+    --glow:           rgba(61, 220, 151, 0.18);
+    --track:          rgba(255, 255, 255, 0.14);
+}
+
+/* ── Backdrop: slate canvas + fine mask-faded grid ─────────────── */
+body {
+    background:
+        radial-gradient(1100px 560px at 10% -10%, var(--glow), transparent 62%),
+        var(--bg);
+    background-attachment: fixed;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(900px 520px at 28% 0%, #000 18%, transparent 80%);
+    mask-image: radial-gradient(900px 520px at 28% 0%, #000 18%, transparent 80%);
+}
+
+.app {
+    position: relative;
+    z-index: 1;
+}
+
+/* ── Sidebar ───────────────────────────────────────────────────── */
+.sidebar {
+    background: linear-gradient(180deg, rgba(var(--panel-rgb), 0.62), rgba(var(--panel-rgb), 0.14));
+    box-shadow: none;
+}
+
+.sidebar-brand {
+    padding: 6px 10px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sidebar-brand .logo {
+    width: 34px;
+    height: 34px;
+    padding: 5px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, rgba(var(--primary-rgb), 0.22), rgba(var(--primary-rgb), 0.05));
+    border: 1px solid rgba(var(--primary-rgb), 0.32);
+    box-shadow: 0 0 20px rgba(var(--primary-rgb), 0.14);
+}
+
+.sidebar-brand .title {
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.01em;
+}
+
+.control-row {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.control-row select {
+    border-radius: 9px;
+    background-color: var(--panel-2);
+    box-shadow: none;
+}
+
+.nav-section-title {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 1;
+}
+
+.nav-link {
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.86rem;
+    font-weight: 500;
+}
+
+.nav-link::before {
+    background: var(--primary);
+    box-shadow: 0 0 10px var(--primary);
+}
+
+.nav-link:hover {
+    background: rgba(var(--primary-rgb), 0.08);
+    border-color: transparent;
+    transform: none;
+}
+
+.nav-link.active {
+    border-color: transparent;
+    background: linear-gradient(90deg, rgba(var(--primary-rgb), 0.18), rgba(var(--primary-rgb), 0.03));
+}
+
+.nav-link .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.45);
+}
+
+.nav-link.active .dot {
+    box-shadow: 0 0 10px var(--primary);
+}
+
+/* ── Card & headings ───────────────────────────────────────────── */
+#m {
+    border-radius: 18px;
+}
+
+h1 {
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: 0.01em;
+}
+
+h1::after {
+    width: 56px;
+    height: 3px;
+    margin-top: 10px;
+    background: var(--primary);
+    box-shadow: 0 0 14px rgba(var(--primary-rgb), 0.6);
+}
+
+.upload-hero {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(var(--primary-rgb), 0.20), rgba(var(--primary-rgb), 0.04));
+    border: 1px solid rgba(var(--primary-rgb), 0.30);
+    box-shadow:
+        0 0 24px rgba(var(--primary-rgb), 0.15),
+        0 1px 0 var(--inset-highlight) inset;
+}
+
+/* ── File picker & buttons ─────────────────────────────────────── */
+input[type="file"] {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 14px;
+    padding: 18px 14px;
+    background: rgba(var(--primary-rgb), 0.03);
+}
+
+input[type="file"]:hover {
+    border-color: rgba(var(--primary-rgb), 0.55);
+    background: rgba(var(--primary-rgb), 0.06);
+}
+
+input[type="button"],
+input[type="submit"],
+button.button {
+    border-radius: 10px;
+    color: var(--on-primary);
+    border: 1px solid rgba(var(--primary-rgb), 0.45);
+    background: linear-gradient(180deg,
+        rgba(var(--primary-rgb), 1.00) 0%,
+        rgba(var(--primary-rgb), 0.82) 100%);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.22) inset,
+        0 8px 20px rgba(var(--primary-rgb), 0.22);
+}
+
+button.button.button-danger,
+input[type="button"].button-danger,
+button.button.button-warn,
+input[type="button"].button-warn,
+button.button.button-success,
+input[type="button"].button-success {
+    color: #ffffff;
+}
+
+/* ── Info / warning boxes: left accent rule ────────────────────── */
+.i {
+    border-radius: 12px;
+}
+
+.i.w {
+    border: 1px solid var(--warn-border);
+    border-left: 3px solid var(--warn);
+    background:
+        linear-gradient(90deg, rgba(245, 158, 11, 0.10), transparent 65%),
+        var(--warn-bg);
+}
+
+.i.e {
+    border: 1px solid var(--err-border);
+    border-left: 3px solid var(--danger);
+}
+
+.i.w strong {
+    color: var(--warn);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* ── Progress bar ──────────────────────────────────────────────── */
+.bar {
+    height: 8px;
+    border: 1px solid var(--border);
+    background-color: var(--track);
+    box-shadow: none;
+}

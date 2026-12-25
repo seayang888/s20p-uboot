@@ -28,7 +28,7 @@
     const TRANSITION_DURATION_MS = 620;
     const HEX_SHORT = /^[0-9a-f]{3}$/i;
     const HEX_FULL  = /^[0-9a-f]{6}$/i;
-    const ACCENT_PRESETS = ["#2563eb", "#0ea5e9", "#14b8a6", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#a855f7"];
+    const ACCENT_PRESETS = ["#3ddc97", "#22d3ee", "#4f8cff", "#ffb020", "#ff6b6b", "#a78bfa"];
     const THEME_COLOR_RAINBOW = "rainbow";
 
     /* ── Preferences ────────────────────────────────────────── */
@@ -99,7 +99,7 @@
         const accent = getCachedAccent();
         if (accent) return accent;
         if (resolved !== "dark") return "#eef2f8";
-        return variant === "amoled" ? "#000000" : "#070b16";
+        return variant === "amoled" ? "#000000" : "#2b3a4f";
     };
 
     /* ── Theme transition animation ──────────────────────────── */
