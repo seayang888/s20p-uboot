@@ -5,6 +5,7 @@ CLX-S20P **MT7986A／2-GiB DDR4／eMMC** 專用維護分支，fork 自
 沿用上游 `clx_s20` board、SP2 ATF 及網頁救援功能，修正 GPT 寫入流程。
 不是 Breed 移植，亦不保證 bootloader 被破壞後仍可透過 Reset 救援。
 
+- [詳細刷機教程（備份 / 寫 FIP / U-Boot 網頁刷 GPT 與固件）](FLASHING.md)
 - [從 0 到 1 刷機 skill 與固件](https://github.com/LucxXxifer/clx-s20p-firmware)
 - [每日檢查與建置](https://github.com/LucxXxifer/clx-s20p-uboot/actions/workflows/s20p-reviewed.yml)
 - [GPT 修正正式版與 SHA-256](https://github.com/LucxXxifer/clx-s20p-uboot/releases/tag/s20p-gptfix-e4cf4dc72d45-d4c326981f44)
