@@ -20,15 +20,22 @@
 
 ## 1. 需要的文件
 
-打开本仓库的 GitHub Releases（<https://github.com/seayang888/s20p-uboot/releases>），下载最新版本中的：
+打开本仓库的 GitHub Releases（<https://github.com/seayang888/s20p-uboot/releases>），下载最新版本（当前为 v1.2）中的文件。
 
-| 文件 | 用途 |
-|---|---|
-| `fip-mt7986_clx_s20_SP2-Yuzhii-dhcpd_*.bin` | 新 U-Boot（FIP），写到 p3 |
-| `GPT-clx-s20p-4096M-uboot-34s.bin` | 4G rootfs 分区表（p5 扩到 4G，p6 后移） |
-| `openwrt-mediatek-filogic-clx_s20p-squashfs-sysupgrade.bin` | 固件本体（U-Boot 网页上传刷机） |
-| `openwrt-mediatek-filogic-clx_s20p-initramfs-kernel.bin` | 内存验证包（可选，RAM 启动验证，不写 eMMC） |
-| `SHA256SUMS.txt` | 校验文件 |
+### 直接下载地址（v1.2）
+
+| 文件 | 用途 | 下载地址 |
+|---|---|---|
+| U-Boot FIP（v1.2） | 新 U-Boot，写到 p3 | <https://github.com/seayang888/s20p-uboot/releases/download/v1.2/fip-mt7986_clx_s20_SP2-Yuzhii-dhcpd_md5-350363906ce94377f9af8791311ae901.bin> |
+| 4G GPT 分区表（v1.2） | p5 扩到 4G，p6 后移 | <https://github.com/seayang888/s20p-uboot/releases/download/v1.2/GPT-clx-s20p-4096M-uboot-34s.bin> |
+| 4G GPT（latest 固定链接） | 始终跳转到最新版同名附件 | <https://github.com/seayang888/s20p-uboot/releases/latest/download/GPT-clx-s20p-4096M-uboot-34s.bin> |
+| sysupgrade 固件（v1.2 打包） | U-Boot 网页上传刷机 | <https://github.com/seayang888/s20p-uboot/releases/download/v1.2/openwrt-mediatek-filogic-clx_s20p-squashfs-sysupgrade.bin> |
+| initramfs（v1.2 打包） | 内存验证/救砖（可选） | <https://github.com/seayang888/s20p-uboot/releases/download/v1.2/openwrt-mediatek-filogic-clx_s20p-initramfs-kernel.bin> |
+| SHA256SUMS（v1.2） | 校验文件 | <https://github.com/seayang888/s20p-uboot/releases/download/v1.2/SHA256SUMS.txt> |
+
+> 如果 v1.2 之后发布了新版本，FIP 文件名里的 md5 会随版本变化，请回到 <https://github.com/seayang888/s20p-uboot/releases/latest> 下载最新附件；GPT 文件名固定，可一直用上面的 latest 固定链接。最新固件也可以从 <https://github.com/seayang888/s20p-openwrt/releases> 单独下载。
+
+> FIP 的 SHA-256 请以对应 Release 的 `SHA256SUMS.txt` 为准，不要使用其他来源的哈希或文件。
 
 有时 Release 里还会附带 `.manifest`、`profiles.json` 等构建元数据，可忽略。
 
