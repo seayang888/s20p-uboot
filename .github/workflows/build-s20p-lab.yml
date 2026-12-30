@@ -11,6 +11,8 @@ on:
         default: ""
   push:
     branches: [clx-s20p]
+    paths-ignore:
+      - '.github/workflows/**'
 
 permissions:
   contents: write
@@ -134,7 +136,7 @@ jobs:
                 tag="v${p[0]}.1"
               else
                 last=$(( ${#p[@]} - 1 ))
-                p[$last]=$(( p[$last] + 1 ))
+                p[$last]=$(( ${p[$last]} + 1 ))
                 tag="v$(IFS=.; echo "${p[*]}")"
               fi
             fi
