@@ -13,6 +13,9 @@ on:
     branches: [clx-s20p]
     paths-ignore:
       - '.github/workflows/**'
+      - 'README.md'
+      - 'FLASHING.md'
+      - 'docs/**'
 
 permissions:
   contents: write
