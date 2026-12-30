@@ -13,11 +13,16 @@ CLX-S20P **MT7986A／2-GiB DDR4／eMMC** 專用維護分支，fork 自
 - [所有正式與候選版本](https://github.com/LucxXxifer/clx-s20p-uboot/releases)
 - [上游原始說明](docs/UPSTREAM-README.md)
 
+## U-Boot 网页界面
+
+![S20P Firmware Lab Web Failsafe 界面](docs/images/uboot-web.webp)
+
+*S20P Firmware Lab · U-Boot 网页救援界面（深色主题，支持固件升级、U-Boot/GPT/BL2 更新、备份、环境变量、网页终端等）*
+
 ## 修復內容
 
 上游產生副 GPT 時，`alternate_lba` 沿用主 GPT 的值，導致副表指向自己。
-本分支將副表回指設為 LBA 1，重算 CRC，並按 entry metadata 推算副表位置。
-刷寫前核對主表／entry CRC、長度、LBA 範圍、分區重疊及設備幾何；驗證失敗
+本分支將副表回指設為 LBA 1，重算 CRC，並按 entry metadata 推算副表位置。刷寫前核對主表／entry CRC、長度、LBA 範圍、分區重疊及設備幾何；驗證失敗
 立即拒寫。驗證／主表／副表寫入錯誤會傳回呼叫者。分區 entry 不移動、不擴容。
 上述拒寫保證限於獨立 GPT 上傳入口；未涵蓋原有先寫 payload 的全碟映像入口。
 
